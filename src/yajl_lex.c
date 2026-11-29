@@ -774,6 +774,11 @@ yajl_lex_get_error(yajl_lexer lexer)
     return lexer->error;
 }
 
+int yajl_lex_has_pending_string(yajl_lexer lexer)
+{
+    return lexer->strResume;
+}
+
 size_t yajl_lex_current_line(yajl_lexer lexer)
 {
     return lexer->lineOff;
