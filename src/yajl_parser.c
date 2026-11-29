@@ -170,7 +170,15 @@ yajl_do_finish(yajl_handle hand)
             return yajl_status_error;
         case yajl_state_got_value:
         case yajl_state_parse_complete:
-            return yajl_status_ok;
+            /* The space above finishes numbers, but not strings. A previous
+             * top-level value must not hide an unfinished string token. */
+            if (!yajl_lex_has_pending_string(hand->lexer) ||
+                (yajl_bs_current(hand->stateStack) == yajl_state_parse_complete &&
+                 (hand->flags & yajl_allow_trailing_garbage)))
+            {
+                return yajl_status_ok;
+            }
+            /* fall through */
         default:
             if (!(hand->flags & yajl_allow_partial_values))
             {

@@ -104,6 +104,9 @@ const char * yajl_lex_error_to_string(yajl_lex_error error);
  *  error when yajl_lex_lex returns yajl_tok_error. */
 yajl_lex_error yajl_lex_get_error(yajl_lexer lexer);
 
+/** whether the lexer is waiting for the rest of a string token */
+int yajl_lex_has_pending_string(yajl_lexer lexer);
+
 /** get the current offset into the most recently lexed json string. */
 size_t yajl_lex_current_offset(yajl_lexer lexer);
 
