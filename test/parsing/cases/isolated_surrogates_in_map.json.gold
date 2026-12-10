@@ -1,0 +1,6 @@
+map open '{'
+key: '?
+'
+string: '??x'
+map close '}'
+memory leaks:	0
