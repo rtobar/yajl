@@ -139,19 +139,30 @@ void yajl_string_decode(yajl_buf buf, const unsigned char * str,
                     end+=3;
                     /* check if this is a surrogate */
                     if ((codepoint & 0xFC00) == 0xD800) {
-                        if (end + 2 < len && str[end + 1] == '\\' && str[end + 2] == 'u') {
-                            end++;
-                            unsigned int surrogate = 0;
-                            hexToDigit(&surrogate, str + end + 2);
+                        /* a high surrogate only forms a pair together with
+                         * an immediately following \u escape of a low
+                         * surrogate; anything else (including another high
+                         * surrogate) leaves it isolated, and the following
+                         * escape is decoded on its own */
+                        unsigned int surrogate = 0;
+                        if (end + 6 < len && str[end + 1] == '\\' && str[end + 2] == 'u') {
+                            hexToDigit(&surrogate, str + end + 3);
+                        }
+                        if ((surrogate & 0xFC00) == 0xDC00) {
                             codepoint =
                                 (((codepoint & 0x3F) << 10) | 
                                  ((((codepoint >> 6) & 0xF) + 1) << 16) | 
                                  (surrogate & 0x3FF));
-                            end += 5;
+                            end += 6;
                         } else {
                             unescaped = "?";
                             break;
                         }
+                    } else if ((codepoint & 0xFC00) == 0xDC00) {
+                        /* an isolated low surrogate can't be encoded in
+                         * UTF-8 either */
+                        unescaped = "?";
+                        break;
                     }
                     
                     Utf32toUtf8(codepoint, utf8Buf);
